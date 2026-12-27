@@ -1,4 +1,4 @@
-# Recruitment Platform 招聘数据平台
+# JobAtlas · 招聘数据平台
 
 基于 Hadoop 生态的招聘数据分析平台：Python Selenium 采集岗位数据 → HDFS 原始层 → Hive 离线数仓（ODS → DWD → DWS → ADS，ORC + `dt` 分区）→ Spark SQL / Hadoop MapReduce → MySQL 结果层 → Spring Boot API + ECharts 可视化大屏 + DeepSeek 智能问答（未配置 API Key 时自动降级为本地规则解读）。
 
@@ -202,3 +202,7 @@ API 后台运行，日志位于 `logs/api.log`。
 - 仓库不包含真实密码、API Key 或环境配置；`MYSQL_PASSWORD`、`DEEPSEEK_API_KEY` 仅通过环境变量传入。
 - `.env`、`scripts/local.env`、`target/`、日志、本地原始数据目录均已加入 `.gitignore`。
 - 开源或推送到远程仓库前，请再次确认没有误提交个人环境信息。
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE) 开源。

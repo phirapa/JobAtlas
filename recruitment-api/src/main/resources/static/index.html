@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>招聘数据智能洞察大屏</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="screen">
+  <header class="screen-header">
+    <div class="header-left">
+      <label for="dateSelect">数据日期</label>
+      <select id="dateSelect"></select>
+      <button id="refreshBtn" type="button">刷新数据</button>
+    </div>
+    <div class="header-title">
+      <h1>招聘数据智能洞察大屏</h1>
+      <p>Hive 离线数仓 · Spark SQL · MapReduce · Spring Boot · DeepSeek</p>
+    </div>
+    <div class="header-right">
+      <div class="clock">
+        <span id="clockTime">--:--:--</span>
+        <span id="clockDate"></span>
+      </div>
+      <button id="qaOpenBtn" class="ai-btn" type="button">AI 智能问数</button>
+    </div>
+  </header>
+
+  <div id="globalError" class="global-error hidden"></div>
+
+  <section class="kpi-row">
+    <article class="kpi-card">
+      <span class="kpi-label">岗位总数</span>
+      <strong class="kpi-value" id="kpiJobs">—</strong>
+      <span class="kpi-foot" id="kpiJobsFoot">有效薪资岗位 —</span>
+    </article>
+    <article class="kpi-card">
+      <span class="kpi-label">平均月薪</span>
+      <strong class="kpi-value gold" id="kpiAvgSalary">—</strong>
+      <span class="kpi-foot" id="kpiAvgSalaryFoot">单岗位最高均薪 —</span>
+    </article>
+    <article class="kpi-card">
+      <span class="kpi-label">覆盖城市</span>
+      <strong class="kpi-value" id="kpiCities">—</strong>
+      <span class="kpi-foot">按岗位所在城市去重</span>
+    </article>
+    <article class="kpi-card">
+      <span class="kpi-label">覆盖企业</span>
+      <strong class="kpi-value" id="kpiCompanies">—</strong>
+      <span class="kpi-foot">按企业名称去重</span>
+    </article>
+    <article class="kpi-card">
+      <span class="kpi-label">最热省份</span>
+      <strong class="kpi-value gold" id="kpiHotProvince">—</strong>
+      <span class="kpi-foot" id="kpiHotProvinceFoot">覆盖省份 — 个</span>
+    </article>
+  </section>
+
+  <main class="screen-main">
+    <aside class="panel-col left-col">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>省级岗位排行</h2>
+          <span class="hint">Top 10</span>
+        </div>
+        <div class="chart" id="chartProvinceRank"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>城市岗位与薪资</h2>
+          <span class="hint">Top 10</span>
+        </div>
+        <div class="chart" id="chartCity"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>学历要求分布</h2>
+          <span class="hint">岗位占比</span>
+        </div>
+        <div class="chart" id="chartEducation"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>经验要求与平均薪资</h2>
+          <span class="hint">单位 K/月</span>
+        </div>
+        <div class="chart" id="chartExperience"></div>
+      </section>
+    </aside>
+
+    <section class="center-col">
+      <section class="panel map-panel">
+        <div class="panel-head map-head">
+          <h2>全国岗位省级分布</h2>
+          <div class="metric-toggle">
+            <button type="button" class="metric-btn active" data-metric="jobCount">岗位数</button>
+            <button type="button" class="metric-btn" data-metric="avgSalary">平均月薪</button>
+          </div>
+        </div>
+        <form class="search-bar" id="searchForm">
+          <input id="keywordInput" type="text" maxlength="100" placeholder="搜索岗位 / 技能 / 公司 / 城市，如 Java、大数据、北京" autocomplete="off">
+          <select id="provinceSelect">
+            <option value="">全部省份</option>
+          </select>
+          <button type="submit" class="primary-btn">查询岗位</button>
+          <button type="button" id="resetBtn" class="ghost-btn">重置</button>
+        </form>
+        <div class="quick-tags">
+          <span>热门搜索：</span>
+          <button type="button" class="quick-tag" data-keyword="Java">Java</button>
+          <button type="button" class="quick-tag" data-keyword="大数据">大数据</button>
+          <button type="button" class="quick-tag" data-keyword="前端">前端</button>
+          <button type="button" class="quick-tag" data-keyword="算法">算法</button>
+          <button type="button" class="quick-tag" data-keyword="测试">测试</button>
+        </div>
+        <div class="map-wrap">
+          <div id="chartMap" class="chart-map"></div>
+        </div>
+        <div class="map-hint" id="mapHint">点击省份查看该省岗位，滚轮缩放地图</div>
+      </section>
+
+      <section class="panel jobs-panel">
+        <div class="panel-head">
+          <h2 id="jobsTitle">岗位明细</h2>
+          <span class="hint" id="jobsCount">—</span>
+        </div>
+        <div class="job-list" id="jobList">
+          <div class="job-empty">加载中…</div>
+        </div>
+      </section>
+    </section>
+
+    <aside class="panel-col right-col">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>技能热度 Top 10</h2>
+          <span class="hint">MapReduce 词频</span>
+        </div>
+        <div class="chart" id="chartSkill"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>行业需求 Top 8</h2>
+          <span class="hint">岗位数量</span>
+        </div>
+        <div class="chart" id="chartIndustry"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>薪资区间分布</h2>
+          <span class="hint">按平均月薪分桶</span>
+        </div>
+        <div class="chart" id="chartSalary"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="screen-footer">
+    数据链路：Selenium → HDFS → Hive (ODS / DWD / DWS / ADS) → Spark SQL / MapReduce → MySQL → Spring Boot API → ECharts · 中国地图 GeoJSON 已本地化
+  </footer>
+</div>
+
+<div class="modal-mask hidden" id="qaModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>AI 智能问数</h2>
+      <button type="button" class="modal-close" id="qaCloseBtn" aria-label="关闭">×</button>
+    </div>
+    <p class="modal-desc">基于当前日期 ADS 指标生成解读；未配置 DeepSeek Key 时自动降级为本地规则解读</p>
+    <div class="qa-chips">
+      <button type="button" class="chip">哪个省份岗位最多？</button>
+      <button type="button" class="chip">哪个城市平均薪资最高？</button>
+      <button type="button" class="chip">本科学历平均薪资是多少？</button>
+      <button type="button" class="chip">最热门的技能有哪些？</button>
+      <button type="button" class="chip">不同经验要求的薪资水平如何？</button>
+      <button type="button" class="chip">整体数据概况</button>
+    </div>
+    <form class="qa-form" id="qaForm">
+      <input id="qaInput" type="text" maxlength="500" placeholder="例如：哪个省份岗位最多？" autocomplete="off">
+      <button id="qaSubmit" type="submit">提问</button>
+    </form>
+    <div class="qa-answer hidden" id="qaAnswer">
+      <div class="qa-meta">
+        <span id="qaSource" class="source-badge"></span>
+        <span id="qaMetric" class="qa-metric"></span>
+      </div>
+      <div id="qaAnswerText" class="qa-answer-text"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/echarts.min.js"></script>
+<script src="js/china-map.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

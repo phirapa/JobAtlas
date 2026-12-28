@@ -2,6 +2,8 @@
 
 基于 Hadoop 生态的招聘数据分析平台：Python Selenium 采集岗位数据 → HDFS 原始层 → Hive 离线数仓（ODS → DWD → DWS → ADS，ORC + `dt` 分区）→ Spark SQL / Hadoop MapReduce → MySQL 结果层 → Spring Boot API + ECharts 可视化大屏 + DeepSeek 智能问答（未配置 API Key 时自动降级为本地规则解读）。
 
+![中国地图下钻](docs/images/map.png "中国地图下钻")
+
 ## 功能概览
 
 - **数据采集**：`crawler/zhaopin_crawler.py` 采集智联招聘搜索页岗位信息，输出标准 JSON Lines；`crawler/generate_sample.py` 可离线生成同结构样例数据。
@@ -44,17 +46,17 @@ Linux 虚拟机/单机集群需已安装并可用：HDFS、YARN、Hive、Spark�
 
 ### 配置项（全部通过环境变量注入）
 
-| 变量 | 默认值 | 说明 |
-| --- | --- | --- |
-| `MYSQL_HOST` / `MYSQL_PORT` | `localhost` / `3306` | MySQL 地址 |
-| `MYSQL_DB` | `recruitment_db` | 业务库名 |
-| `MYSQL_USER` | `root` | 建议使用专用业务账号 `recruitment` |
-| `MYSQL_PASSWORD` | 无 | **必须在 shell 中 export，禁止写进代码或仓库** |
-| `DEEPSEEK_API_KEY` | 空 | 可选，不配置则问答自动降级为本地规则解读 |
-| `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` | `https://api.deepseek.com` / `deepseek-chat` | DeepSeek 接口配置 |
-| `SERVER_PORT` | `8080` | API 端口 |
-| `HIVE_METASTORE_URI` | `thrift://localhost:9083` | Hive Metastore 地址 |
-| `SPARK_MASTER` / `SPARK_DEPLOY_MODE` | `yarn` / `client` | Spark 提交参数 |
+| 变量                                     | 默认值                                          | 说明                               |
+| -------------------------------------- | -------------------------------------------- | -------------------------------- |
+| `MYSQL_HOST` / `MYSQL_PORT`            | `localhost` / `3306`                         | MySQL 地址                         |
+| `MYSQL_DB`                             | `recruitment_db`                             | 业务库名                             |
+| `MYSQL_USER`                           | `root`                                       | 建议使用专用业务账号 `recruitment`         |
+| `MYSQL_PASSWORD`                       | 无                                            | **必须在 shell 中 export，禁止写进代码或仓库** |
+| `DEEPSEEK_API_KEY`                     | 空                                            | 可选，不配置则问答自动降级为本地规则解读             |
+| `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` | `https://api.deepseek.com` / `deepseek-chat` | DeepSeek 接口配置                    |
+| `SERVER_PORT`                          | `8080`                                       | API 端口                           |
+| `HIVE_METASTORE_URI`                   | `thrift://localhost:9083`                    | Hive Metastore 地址                |
+| `SPARK_MASTER` / `SPARK_DEPLOY_MODE`   | `yarn` / `client`                            | Spark 提交参数                       |
 
 > 注意：`scripts/env.sh` 中禁止写入空值赋值（如 `export MYSQL_PASSWORD=""`），否则会覆盖终端传入的环境变量，导致 API 拿到空密码而连接数据库失败。
 
@@ -175,19 +177,19 @@ API 后台运行，日志位于 `logs/api.log`。
 
 ## API 一览
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET | `/api/meta/dates` | 可用数据日期列表 |
-| GET | `/api/overview` | 总览指标（支持 `dt`、`keyword`、`province`） |
-| GET | `/api/city-salary` | 城市薪资排行 |
-| GET | `/api/province-dist` | 省级岗位分布与薪资 |
-| GET | `/api/jobs` | 岗位明细 |
-| GET | `/api/education-dist` | 学历分布 |
-| GET | `/api/experience-salary` | 经验薪资分布 |
-| GET | `/api/industry-dist` | 行业分布 |
-| GET | `/api/skill-freq` | 技能热度（MapReduce 计算） |
-| GET | `/api/salary-dist` | 薪资区间分布 |
-| POST | `/api/qa/ask` | 智能问答（请求体：`{"question": "...", "dt": "yyyy-MM-dd"}`） |
+| 方法   | 路径                       | 说明                                                  |
+| ---- | ------------------------ | --------------------------------------------------- |
+| GET  | `/api/meta/dates`        | 可用数据日期列表                                            |
+| GET  | `/api/overview`          | 总览指标（支持 `dt`、`keyword`、`province`）                  |
+| GET  | `/api/city-salary`       | 城市薪资排行                                              |
+| GET  | `/api/province-dist`     | 省级岗位分布与薪资                                           |
+| GET  | `/api/jobs`              | 岗位明细                                                |
+| GET  | `/api/education-dist`    | 学历分布                                                |
+| GET  | `/api/experience-salary` | 经验薪资分布                                              |
+| GET  | `/api/industry-dist`     | 行业分布                                                |
+| GET  | `/api/skill-freq`        | 技能热度（MapReduce 计算）                                  |
+| GET  | `/api/salary-dist`       | 薪资区间分布                                              |
+| POST | `/api/qa/ask`            | 智能问答（请求体：`{"question": "...", "dt": "yyyy-MM-dd"}`） |
 
 ## 常见问题
 
